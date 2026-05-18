@@ -102,128 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Cole a URL pública CSV do Google Sheets abaixo (ex: https://docs.google.com/spreadsheets/d/<ID>/pub?output=csv)
   const SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSla4z7ON90w-2fh70dhyQBlgWvJcGyr4K4szjKT2e7NBWsemugevcgkadlGizg2NgtWs-o96iU6_vv/pub?output=csv';
 
-  let properties = [
-    {
-      id: 1,
-      title: 'Jockey Ville Residence',
-      type: 'Apartamento',
-      finalidade: 'venda',
-      bairro: 'Jockey Parque',
-      price: 685000,
-      priceFormatted: 'R$ 685.000',
-      beds: 3, baths: 2, garages: 2, area: 120,
-      badge: 'Venda', badgeClass: 'venda',
-      img: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80',
-      desc: 'Sofisticado residencial no Jockey Parque com acabamento premium, varanda gourmet e área de lazer completa. Projeto moderno em localização privilegiada.'
-    },
-    {
-      id: 2,
-      title: 'Damha I — Residencial Fechado',
-      type: 'Casa',
-      finalidade: 'venda',
-      bairro: 'Damha I',
-      price: 2900000,
-      priceFormatted: 'R$ 2.900.000',
-      beds: 4, baths: 4, garages: 6, area: 540,
-      badge: 'Alto Padrão', badgeClass: 'venda',
-      img: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80',
-      desc: 'Mansão em condomínio fechado no Damha I, com 4 suítes, piscina privativa, salão de festas e paisagismo tropical assinado.'
-    },
-    {
-      id: 3,
-      title: 'Sunset Residencial',
-      type: 'Apartamento',
-      finalidade: 'venda',
-      bairro: 'Olinda',
-      price: 450000,
-      priceFormatted: 'R$ 450.000',
-      beds: 2, baths: 1, garages: 2, area: 85,
-      badge: 'Venda', badgeClass: 'venda',
-      img: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80',
-      desc: 'Apartamento moderno com 2 quartos, sacada com vista panorâmica e condomínio com academia, piscina e churrasqueira.'
-    },
-    {
-      id: 4,
-      title: 'Casa Cidade Jardim',
-      type: 'Casa',
-      finalidade: 'venda',
-      bairro: 'Cidade Jardim',
-      price: 550000,
-      priceFormatted: 'R$ 550.000',
-      beds: 3, baths: 2, garages: 4, area: 200,
-      badge: 'Venda', badgeClass: 'venda',
-      img: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80',
-      desc: 'Residência espaçosa no Cidade Jardim com 3 suítes, quintal amplo, piscina e área gourmet. Ótima localização próximo a escolas e comércio.'
-    },
-    {
-      id: 5,
-      title: 'Damha III — Aluguel Exclusivo',
-      type: 'Casa',
-      finalidade: 'aluguel',
-      bairro: 'Damha III',
-      price: 10500,
-      priceFormatted: 'R$ 10.500/mês',
-      beds: 3, baths: 3, garages: 5, area: 380,
-      badge: 'Aluguel', badgeClass: 'aluguel',
-      img: 'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=600&q=80',
-      desc: 'Casa de alto padrão em condomínio fechado no Damha III. Piscina, sauna, salão gourmet e muito espaço para toda a família.'
-    },
-    {
-      id: 6,
-      title: 'Residencial Guignard',
-      type: 'Apartamento',
-      finalidade: 'aluguel',
-      bairro: 'Centro',
-      price: 1850,
-      priceFormatted: 'R$ 1.850/mês',
-      beds: 3, baths: 1, garages: 2, area: 90,
-      badge: 'Aluguel', badgeClass: 'aluguel',
-      img: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80',
-      desc: 'Apartamento 3 quartos em localização centralíssima, próximo a tudo. Prédio com portaria 24h, salão de festas e estacionamento.'
-    },
-    {
-      id: 7,
-      title: 'Jockey Ville Residence',
-      type: 'Apartamento',
-      finalidade: 'lancamento',
-      bairro: 'Jockey Parque',
-      price: 380000,
-      priceFormatted: 'A partir de R$ 380.000',
-      beds: 2, baths: 2, garages: 2, area: 75,
-      badge: 'Lançamento', badgeClass: 'lancamento',
-      img: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=600&q=80',
-      desc: 'Novo empreendimento no Jockey Parque. Plantas inteligentes de 2 e 3 dormitórios com acabamento superior. Entrega 2026.'
-    },
-    {
-      id: 8,
-      title: 'Turpan Residencial',
-      type: 'Apartamento',
-      finalidade: 'lancamento',
-      bairro: 'Parque das Américas',
-      price: 420000,
-      priceFormatted: 'A partir de R$ 420.000',
-      beds: 3, baths: 2, garages: 2, area: 95,
-      badge: 'Lançamento', badgeClass: 'lancamento',
-      img: 'https://images.unsplash.com/photo-1494526585095-c41746248156?w=600&q=80',
-      desc: 'Residencial moderno com conceito de sustentabilidade, painéis solares, jardim vertical e localização estratégica.'
-    },
-    {
-      id: 9,
-      title: 'Condomínio Villa de Barcelona',
-      type: 'Casa',
-      finalidade: 'venda',
-      bairro: 'Univerdecidade',
-      price: 1400000,
-      priceFormatted: 'R$ 1.400.000',
-      beds: 3, baths: 3, garages: 5, area: 310,
-      badge: 'Venda', badgeClass: 'venda',
-      img: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&q=80',
-      desc: 'Sofisticada casa em condomínio fechado com arquitetura inspirada na Europa, piscina aquecida e automação residencial completa.'
-    }
-  ];
+  let properties = [];
 
-    // ===========================
-    // CARREGAR PLANILHA PÚBLICA (CSV) DO GOOGLE SHEETS
+  // ===========================
+  // CARREGAR PLANILHA PÚBLICA (CSV) DO GOOGLE SHEETS
     // ===========================
     function normalizeHeader(header) {
       return header
@@ -297,18 +179,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchSheetAndLoad() {
-      if (!SHEETS_CSV_URL) return;
+      if (!SHEETS_CSV_URL) {
+        properties = [];
+        renderCards(properties);
+        return;
+      }
       try {
         const res = await fetch(SHEETS_CSV_URL);
         if (!res.ok) throw new Error('Erro ao buscar CSV: ' + res.status);
         const text = await res.text();
         const objs = csvToObjects(text);
-        if (!objs.length) return;
         const mapped = objs.map((r, i) => mapRowToProperty(r, i));
-        properties = mapped; // substitui dados locais pelo conteúdo da planilha
+        properties = mapped;
         renderCards(properties);
         console.info('Imóveis carregados da planilha (CSV).');
       } catch (err) {
+        properties = [];
+        renderCards(properties);
         console.warn('Não foi possível carregar a planilha CSV:', err);
       }
     }
@@ -410,8 +297,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCards(filtered);
   }
 
-  // Initial render
-  renderCards(properties);
   // Tenta carregar dados da planilha pública (se `SHEETS_CSV_URL` estiver preenchida)
   fetchSheetAndLoad();
 
