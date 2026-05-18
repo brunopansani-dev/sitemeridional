@@ -97,9 +97,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ===========================
-  // PROPERTY DATA
+  // PROPERTY DATA (inicial + carregamento via Google Sheets CSV)
   // ===========================
-  const properties = [
+  // Cole a URL pública CSV do Google Sheets abaixo (ex: https://docs.google.com/spreadsheets/d/<ID>/pub?output=csv)
+  const SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSla4z7ON90w-2fh70dhyQBlgWvJcGyr4K4szjKT2e7NBWsemugevcgkadlGizg2NgtWs-o96iU6_vv/pub?output=csv';
+
+  let properties = [
     {
       id: 1,
       title: 'Jockey Ville Residence',
@@ -219,6 +222,97 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
+    // ===========================
+    // CARREGAR PLANILHA PÚBLICA (CSV) DO GOOGLE SHEETS
+    // ===========================
+    function normalizeHeader(header) {
+      return header
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    }
+
+    function csvToObjects(csv) {
+      const lines = csv.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (!lines.length) return [];
+      const splitter = /,(?=(?:[^"]*"[^"]*")*[^"]*$)/;
+      const headers = lines.shift().split(splitter).map(h => normalizeHeader(h.replace(/^"|"$/g, '')));
+      return lines.map(line => {
+        const cols = line.split(splitter).map(c => c.trim().replace(/^\"|\"$/g, ''));
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = cols[i] || '');
+        return obj;
+      });
+    }
+
+    function formatPriceBR(n, raw) {
+      if (raw && typeof raw === 'string' && raw.trim() && /[^0-9]/.test(raw)) return raw;
+      if (!n && n !== 0) return raw || '';
+      return 'R$ ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function mapRowToProperty(row, idx) {
+      const get = (...keys) => {
+        for (const k of keys) {
+          if (row[k] !== undefined) return row[k];
+        }
+        return '';
+      };
+
+      const title = get('titulo', 'title') || 'Sem título';
+      const type = get('tipo', 'type') || '';
+      const finalidade = (get('finalidade', 'purpose') || 'venda').toLowerCase();
+      const bairro = get('bairro', 'neighborhood') || '';
+      const precoRaw = get('preco', 'price') || '';
+      const precoNum = parseInt((precoRaw || '').toString().replace(/[^0-9]/g, '')) || null;
+      const quartos = parseInt(get('quartos', 'beds') || '0') || 0;
+      const banheiros = parseInt(get('banheiros', 'baths') || '0') || 0;
+      const vagas = parseInt(get('vagas', 'garages') || '0') || 0;
+      const area = parseInt(get('area', 'area_m2', 'm2') || '0') || 0;
+      const foto = get('foto', 'fotos', 'imagem', 'img', 'image') || '';
+      const descricao = get('descricao', 'desc', 'description') || '';
+
+      const badge = finalidade === 'aluguel' ? 'Aluguel' : finalidade === 'lancamento' ? 'Lançamento' : 'Venda';
+      const badgeClass = finalidade === 'aluguel' ? 'aluguel' : finalidade === 'lancamento' ? 'lancamento' : 'venda';
+
+      return {
+        id: 1000000 + idx,
+        title: title,
+        type: type,
+        finalidade: finalidade,
+        bairro: bairro,
+        price: precoNum,
+        priceFormatted: formatPriceBR(precoNum, precoRaw),
+        beds: quartos,
+        baths: banheiros,
+        garages: vagas,
+        area: area,
+        badge, badgeClass,
+        img: foto,
+        desc: descricao
+      };
+    }
+
+    async function fetchSheetAndLoad() {
+      if (!SHEETS_CSV_URL) return;
+      try {
+        const res = await fetch(SHEETS_CSV_URL);
+        if (!res.ok) throw new Error('Erro ao buscar CSV: ' + res.status);
+        const text = await res.text();
+        const objs = csvToObjects(text);
+        if (!objs.length) return;
+        const mapped = objs.map((r, i) => mapRowToProperty(r, i));
+        properties = mapped; // substitui dados locais pelo conteúdo da planilha
+        renderCards(properties);
+        console.info('Imóveis carregados da planilha (CSV).');
+      } catch (err) {
+        console.warn('Não foi possível carregar a planilha CSV:', err);
+      }
+    }
+
   let activeFinalidade = null;
   let activeType = null;
   let activeBairro = null;
@@ -318,6 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial render
   renderCards(properties);
+  // Tenta carregar dados da planilha pública (se `SHEETS_CSV_URL` estiver preenchida)
+  fetchSheetAndLoad();
 
 
   // ===========================
