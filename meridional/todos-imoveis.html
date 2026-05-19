@@ -31,7 +31,7 @@
 </div>
 
 <!-- NAVBAR -->
-<nav>
+<nav style="background: var(--charcoal);">
   <a href="index.html" class="nav-logo">
     <img src="assets/logo.png" alt="Meridional" class="nav-logo-img" />
     <span>Meridional</span>
@@ -43,9 +43,9 @@
 </nav>
 
 <!-- PAGE HEADER -->
-<section style="padding: 80px 20px 40px; text-align: center; background: linear-gradient(135deg, var(--charcoal) 0%, var(--charcoal-dark) 100%);">
-  <h1 style="font-family: 'Playfair Display', serif; font-size: 3em; color: var(--cream); margin-bottom: 16px;">Todos os Imóveis</h1>
-  <p style="color: rgba(245, 240, 232, 0.7); font-size: 1.1em;">Explore nossa carteira completa de imóveis em Uberaba</p>
+<section style="padding: 80px 20px 40px; text-align: center; background: #fff; color: var(--charcoal);">
+  <h1 style="font-family: 'Playfair Display', serif; font-size: 3em; color: var(--charcoal); margin-bottom: 16px;">Todos os Imóveis</h1>
+  <p style="color: rgba(0, 0, 0, 0.7); font-size: 1.1em;">Explore nossa carteira completa de imóveis em Uberaba</p>
 </section>
 
 <!-- SEARCH/FILTER SECTION -->
@@ -115,7 +115,11 @@
       <button class="modal-close" aria-label="Fechar modal">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-image" src="" alt="Foto do imóvel" />
+      <div class="modal-gallery">
+        <button class="gallery-prev" aria-label="Imagem anterior">‹</button>
+        <div class="gallery-track"></div>
+        <button class="gallery-next" aria-label="Próxima imagem">›</button>
+      </div>
       <div class="modal-price"></div>
       <div class="modal-location"></div>
       <div class="modal-features"></div>

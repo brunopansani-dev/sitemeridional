@@ -36,20 +36,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===========================
   const hamburger = document.querySelector('.hamburger');
   const mobileMenu = document.querySelector('.mobile-menu');
-
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    mobileMenu.classList.toggle('open');
-    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
-  });
-
-  document.querySelectorAll('.mobile-menu a').forEach(a => {
-    a.addEventListener('click', () => {
-      hamburger.classList.remove('active');
-      mobileMenu.classList.remove('open');
-      document.body.style.overflow = '';
+  if (hamburger && mobileMenu) {
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
     });
-  });
+
+    document.querySelectorAll('.mobile-menu a').forEach(a => {
+      a.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+  }
 
 
   // ===========================
@@ -104,6 +105,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let properties = [];
 
+  const DEFAULT_PROPERTIES = [
+    {
+      id: 1000001,
+      title: 'Casa ampla no Damha',
+      type: 'Casa',
+      finalidade: 'venda',
+      bairro: 'Damha',
+      price: 420000,
+      priceFormatted: 'R$ 420.000',
+      beds: 4,
+      baths: 3,
+      garages: 2,
+      area: 180,
+      badge: 'Venda',
+      badgeClass: 'venda',
+      img: 'https://images.unsplash.com/photo-1560185127-6ebf62ee17ca?w=900&q=80',
+      desc: 'Casa moderna com excelente acabamento, área gourmet e localização privilegiada.'
+    },
+    {
+      id: 1000002,
+      title: 'Apartamento elegante no Centro',
+      type: 'Apartamento',
+      finalidade: 'aluguel',
+      bairro: 'Centro',
+      price: 1800,
+      priceFormatted: 'R$ 1.800',
+      beds: 2,
+      baths: 2,
+      garages: 1,
+      area: 95,
+      badge: 'Aluguel',
+      badgeClass: 'aluguel',
+      img: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=900&q=80',
+      desc: 'Apartamento bem localizado, perfeito para casais ou profissionais que querem praticidade.'
+    },
+    {
+      id: 1000003,
+      title: 'Terreno pronto para construir',
+      type: 'Terreno',
+      finalidade: 'venda',
+      bairro: 'Cidade Jardim',
+      price: 220000,
+      priceFormatted: 'R$ 220.000',
+      beds: 0,
+      baths: 0,
+      garages: 0,
+      area: 450,
+      badge: 'Venda',
+      badgeClass: 'venda',
+      img: 'https://images.unsplash.com/photo-1494526585095-c41746248156?w=900&q=80',
+      desc: 'Terreno plano em bairro valorizado, ótima oportunidade de investimento e construção.'
+    }
+  ];
+
   // ===========================
   // CARREGAR PLANILHA PÚBLICA (CSV) DO GOOGLE SHEETS
     // ===========================
@@ -137,6 +192,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function mapRowToProperty(row, idx) {
+      function parseImages(raw) {
+        if (!raw) return [];
+        // split on | or ; or comma, trim whitespace
+        return raw.toString().split(/\s*(?:\||;|,)\s*/).filter(Boolean);
+      }
       const get = (...keys) => {
         for (const k of keys) {
           if (row[k] !== undefined) return row[k];
@@ -155,6 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const vagas = parseInt(get('vagas', 'garages') || '0') || 0;
       const area = parseInt(get('area', 'area_m2', 'm2') || '0') || 0;
       const foto = get('foto', 'fotos', 'imagem', 'img', 'image') || '';
+      const images = parseImages(foto);
       const descricao = get('descricao', 'desc', 'description') || '';
 
       const badge = finalidade === 'aluguel' ? 'Aluguel' : finalidade === 'lancamento' ? 'Lançamento' : 'Venda';
@@ -173,7 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
         garages: vagas,
         area: area,
         badge, badgeClass,
-        img: foto,
+        img: images[0] || foto || '',
+        images: images,
         desc: descricao
       };
     }
@@ -190,13 +252,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = await res.text();
         const objs = csvToObjects(text);
         const mapped = objs.map((r, i) => mapRowToProperty(r, i));
-        properties = mapped;
+        properties = mapped.length ? mapped : DEFAULT_PROPERTIES;
         renderCards(properties);
-        console.info('Imóveis carregados da planilha (CSV).');
+        if (mapped.length) {
+          console.info('Imóveis carregados da planilha (CSV).');
+        } else {
+          console.warn('Planilha retornou sem dados; usando fallback local.');
+        }
       } catch (err) {
-        properties = [];
+        properties = DEFAULT_PROPERTIES;
         renderCards(properties);
-        console.warn('Não foi possível carregar a planilha CSV:', err);
+        console.warn('Não foi possível carregar a planilha CSV; usando fallback local:', err);
       }
     }
 
@@ -274,12 +340,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       grid.appendChild(card);
 
-      card.querySelector('.card-fav').addEventListener('click', e => {
-        e.stopPropagation();
-        e.currentTarget.classList.toggle('active');
-      });
+      const favBtn = card.querySelector('.card-fav');
+      if (favBtn) {
+        favBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          e.currentTarget.classList.toggle('active');
+        });
+      }
 
-      card.querySelector('.card-link').addEventListener('click', () => openModal(p.id));
+      const linkBtn = card.querySelector('.card-link');
+      if (linkBtn) linkBtn.addEventListener('click', () => openModal(p.id));
     });
   }
 
@@ -305,31 +375,36 @@ document.addEventListener('DOMContentLoaded', () => {
   // SEARCH TABS
   // ===========================
   const searchTabs = document.querySelectorAll('.search-tab');
-  searchTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      searchTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const tipo = tab.dataset.tipo;
-      activeFinalidade = tipo === 'todos' ? null : tipo;
-      // Sync select
-      document.getElementById('searchFinalidade').value = activeFinalidade || '';
-      filterCards();
+  if (searchTabs && searchTabs.length) {
+    searchTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        searchTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const tipo = tab.dataset.tipo;
+        activeFinalidade = tipo === 'todos' ? null : tipo;
+        // Sync select
+        const sf = document.getElementById('searchFinalidade');
+        if (sf) sf.value = activeFinalidade || '';
+        filterCards();
+      });
     });
-  });
+  }
 
 
   // ===========================
   // FILTER BUTTONS (tipo)
   // ===========================
   const filterBtns = document.querySelectorAll('.filter-btn');
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeType = btn.dataset.type === 'todos' ? null : btn.dataset.type;
-      filterCards();
+  if (filterBtns && filterBtns.length) {
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.dataset.type === 'todos' ? null : btn.dataset.type;
+        filterCards();
+      });
     });
-  });
+  }
 
 
   // ===========================
@@ -393,8 +468,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!p) return;
     const modal = document.getElementById('propertyModal');
     modal.querySelector('.modal-title').textContent = p.title;
-    modal.querySelector('.modal-image').src = p.img;
-    modal.querySelector('.modal-image').alt = p.title;
+    // build gallery
+    const track = modal.querySelector('.gallery-track');
+    track.innerHTML = '';
+    const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.img ? [p.img] : []);
+    imgs.forEach((src, i) => {
+      const im = document.createElement('img');
+      im.className = 'modal-image-item';
+      im.src = src;
+      im.alt = `${p.title} (${i+1})`;
+      im.dataset.index = i;
+      track.appendChild(im);
+    });
+    // show first
+    track.dataset.current = 0;
+    function showIndex(idx) {
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      track.dataset.current = idx;
+    }
+    showIndex(0);
+    // prev/next handlers
+    const prev = modal.querySelector('.gallery-prev');
+    const next = modal.querySelector('.gallery-next');
+    prev.onclick = () => {
+      const cur = parseInt(track.dataset.current || '0');
+      const nextIdx = (cur - 1 + imgs.length) % imgs.length;
+      showIndex(nextIdx);
+    };
+    next.onclick = () => {
+      const cur = parseInt(track.dataset.current || '0');
+      const nextIdx = (cur + 1) % imgs.length;
+      showIndex(nextIdx);
+    };
     modal.querySelector('.modal-price').textContent = p.priceFormatted;
     modal.querySelector('.modal-location').textContent = `${p.bairro}, Uberaba – MG · ${p.area}m²`;
     modal.querySelector('.modal-desc').textContent = p.desc;
@@ -419,11 +524,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Expose openModal globally (used by inline onclick if any)
   window.openModal = openModal;
 
-  document.getElementById('propertyModal').addEventListener('click', e => {
-    if (e.target === e.currentTarget) closeModal();
-  });
+  const propModalEl = document.getElementById('propertyModal');
+  if (propModalEl) {
+    propModalEl.addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+  }
 
-  document.querySelector('.modal-close').addEventListener('click', closeModal);
+  const modalCloseEl = document.querySelector('.modal-close');
+  if (modalCloseEl) modalCloseEl.addEventListener('click', closeModal);
 
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
@@ -436,30 +545,36 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===========================
   // CONTACT FORM — envia via WhatsApp
   // ===========================
-  document.getElementById('contactForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const nome      = document.getElementById('formNome').value.trim();
-    const tel       = document.getElementById('formTel').value.trim();
-    const email     = document.getElementById('formEmail').value.trim();
-    const interesse = document.getElementById('formInteresse').value;
-    const msg       = document.getElementById('formMsg').value.trim();
+  const contactForm = document.getElementById('contactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const nome      = document.getElementById('formNome').value.trim();
+      const tel       = document.getElementById('formTel').value.trim();
+      const email     = document.getElementById('formEmail').value.trim();
+      const interesse = document.getElementById('formInteresse').value;
+      const msg       = document.getElementById('formMsg').value.trim();
 
-    const texto = `Olá! Vim pelo site da Meridional.\n\n*Nome:* ${nome}\n*Telefone:* ${tel || 'não informado'}\n*E-mail:* ${email}\n*Interesse:* ${interesse}\n*Mensagem:* ${msg || 'nenhuma'}`;
+      const texto = `Olá! Vim pelo site da Meridional.\n\n*Nome:* ${nome}\n*Telefone:* ${tel || 'não informado'}\n*E-mail:* ${email}\n*Interesse:* ${interesse}\n*Mensagem:* ${msg || 'nenhuma'}`;
 
-    const btn = e.target.querySelector('.btn-primary');
-    btn.textContent = 'Enviando...';
-    btn.disabled = true;
+      const btn = e.target.querySelector('.btn-primary');
+      if (btn) {
+        btn.textContent = 'Enviando...';
+        btn.disabled = true;
+      }
 
-    setTimeout(() => {
-      // Abre WhatsApp com os dados preenchidos
-      window.open(
-        `https://api.whatsapp.com/send?phone=553499604600&text=${encodeURIComponent(texto)}`,
-        '_blank'
-      );
-      e.target.style.display = 'none';
-      document.getElementById('formSuccess').classList.add('show');
-    }, 800);
-  });
+      setTimeout(() => {
+        // Abre WhatsApp com os dados preenchidos
+        window.open(
+          `https://api.whatsapp.com/send?phone=553499604600&text=${encodeURIComponent(texto)}`,
+          '_blank'
+        );
+        e.target.style.display = 'none';
+        const successEl = document.getElementById('formSuccess');
+        if (successEl) successEl.classList.add('show');
+      }, 800);
+    });
+  }
 
 
   // ===========================
