@@ -95,7 +95,7 @@
 </div>
 
 <!-- PROPERTIES GRID -->
-<section style="padding: 60px 20px;">
+<section id="imoveis" style="padding: 60px 20px;">
   <div style="max-width: 1400px; margin: 0 auto;">
     <div class="filter-bar reveal">
       <button class="filter-btn active" data-type="todos">Todos</button>
@@ -145,17 +145,9 @@
 
 <script src="main.js"></script>
 <script>
-  // Inicializa a página de todos os imóveis
   document.addEventListener('DOMContentLoaded', () => {
     const footerYear = document.getElementById('footerYear');
     if (footerYear) footerYear.textContent = new Date().getFullYear();
-
-    const loader = document.getElementById('loader');
-    setTimeout(() => {
-      loader.classList.add('hidden');
-      document.body.style.overflow = '';
-    }, 2000);
-    document.body.style.overflow = 'hidden';
   });
 </script>
 </body>

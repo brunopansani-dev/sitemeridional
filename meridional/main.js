@@ -428,12 +428,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     filterCards();
-    document.getElementById('imoveis').scrollIntoView({ behavior: 'smooth' });
+    const scrollTarget = document.getElementById('imoveis') || document.getElementById('cardsGrid');
+    if (scrollTarget) scrollTarget.scrollIntoView({ behavior: 'smooth' });
   });
 
-  // Enter key on search inputs
-  ['searchBairro', 'searchFinalidade', 'searchTipo', 'searchValor'].forEach(id => {
-    document.getElementById(id).addEventListener('keydown', e => {
+  // Enter key on text search inputs only
+  ['searchBairro'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('searchBtn').click();
     });
   });
@@ -455,7 +457,8 @@ document.addEventListener('DOMContentLoaded', () => {
         activeBairro = bairro;
       }
       filterCards();
-      document.getElementById('imoveis').scrollIntoView({ behavior: 'smooth' });
+      const scrollTarget = document.getElementById('imoveis') || document.getElementById('cardsGrid');
+      if (scrollTarget) scrollTarget.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
@@ -482,14 +485,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // show first
     track.dataset.current = 0;
+    // hide nav if single image
+    const prev = modal.querySelector('.gallery-prev');
+    const next = modal.querySelector('.gallery-next');
+    if (imgs.length <= 1) {
+      prev.style.display = 'none';
+      next.style.display = 'none';
+    } else {
+      prev.style.display = '';
+      next.style.display = '';
+    }
     function showIndex(idx) {
       track.style.transform = `translateX(-${idx * 100}%)`;
       track.dataset.current = idx;
     }
     showIndex(0);
     // prev/next handlers
-    const prev = modal.querySelector('.gallery-prev');
-    const next = modal.querySelector('.gallery-next');
     prev.onclick = () => {
       const cur = parseInt(track.dataset.current || '0');
       const nextIdx = (cur - 1 + imgs.length) % imgs.length;
