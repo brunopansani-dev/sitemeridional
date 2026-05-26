@@ -149,7 +149,7 @@ nav.scrolled {
   background: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80') center/cover no-repeat;
   opacity: 0.18;
 }
-.hero-content { position: relative; z-index: 2; padding: 120px 60px 80px; max-width: 700px; }
+.hero-content { position: relative; z-index: 2; padding: 80px 60px 40px; max-width: 700px; }
 .hero-tag {
   display: inline-flex; align-items: center; gap: 12px;
   font-size: 0.72rem; letter-spacing: 0.35em; text-transform: uppercase;
@@ -531,7 +531,7 @@ footer::before {
   .nav-logo-img { width: 48px; }
   .hamburger { display: flex; }
   section { padding: 80px 32px; }
-  .hero-content { padding: 80px 32px; }
+  .hero-content { padding: 60px 32px 32px; }
   .hero-stats { right: 32px; bottom: 80px; gap: 32px; }
   .hero::before { display: none; }
   .search-section { padding: 0 32px; }
