@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imóveis à venda e para alugar em Uberaba | Imobiliária Meridional</title>
+  <meta name="description" content="Catálogo completo da Imobiliária Meridional: casas, apartamentos e terrenos à venda e para alugar em Uberaba - MG, com filtros por bairro, preço e quartos." />
+  <meta name="theme-color" content="#16130f" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-pagina="imoveis">
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo" id="topo"></header>
+
+<main id="conteudo" class="pagina-interna">
+  <div class="container">
+    <nav class="trilha" aria-label="Você está em"><a href="index.html">Início</a><span>/</span><span aria-current="page">Imóveis</span></nav>
+    <div class="catalogo-topo">
+      <div>
+        <h1 class="titulo" id="tituloCatalogo">Imóveis em Uberaba</h1>
+        <p class="texto-suave" id="resumo" aria-live="polite">Carregando imóveis…</p>
+      </div>
+      <div class="catalogo-acoes">
+        <button class="btn btn-contorno filtros-btn" id="abrirFiltros" type="button" aria-expanded="false" aria-controls="filtros">
+          <span data-icone="filtro"></span>Filtros <span class="bolinha" id="qtdFiltros" hidden></span>
+        </button>
+        <label class="ordenar">
+          <span>Ordenar</span>
+          <select id="ordem">
+            <option value="recentes">Mais recentes</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="area">Maior área</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="catalogo">
+      <!-- FILTROS -->
+      <form class="filtros" id="filtros" aria-label="Filtros">
+        <div class="filtros-cabeca">
+          <h2>Filtros</h2>
+          <button class="fechar" type="button" id="fecharFiltros" aria-label="Fechar filtros"><span data-icone="fechar"></span></button>
+        </div>
+
+        <label class="campo campo-busca">
+          <span>Buscar</span>
+          <span class="com-icone"><span data-icone="busca"></span><input type="search" name="q" placeholder="Nome, bairro, código…" autocomplete="off" /></span>
+        </label>
+
+        <fieldset class="segmentado">
+          <legend>Finalidade</legend>
+          <label><input type="radio" name="finalidade" value="" checked /><span>Todos</span></label>
+          <label><input type="radio" name="finalidade" value="venda" /><span>Comprar</span></label>
+          <label><input type="radio" name="finalidade" value="aluguel" /><span>Alugar</span></label>
+          <label><input type="radio" name="finalidade" value="lancamento" /><span>Lançamentos</span></label>
+        </fieldset>
+
+        <label class="campo"><span>Tipo</span><select name="tipo" id="filtroTipo"><option value="">Todos os tipos</option></select></label>
+        <label class="campo"><span>Bairro</span><select name="bairro" id="filtroBairro"><option value="">Todos os bairros</option></select></label>
+
+        <fieldset class="faixa-preco">
+          <legend>Preço (R$)</legend>
+          <label class="campo"><span class="sr">Mínimo</span><input name="min" inputmode="numeric" placeholder="Mínimo" /></label>
+          <label class="campo"><span class="sr">Máximo</span><input name="max" inputmode="numeric" placeholder="Máximo" /></label>
+        </fieldset>
+
+        <fieldset class="segmentado segmentado-numeros">
+          <legend>Quartos</legend>
+          <label><input type="radio" name="quartos" value="" checked /><span>Todos</span></label>
+          <label><input type="radio" name="quartos" value="1" /><span>1+</span></label>
+          <label><input type="radio" name="quartos" value="2" /><span>2+</span></label>
+          <label><input type="radio" name="quartos" value="3" /><span>3+</span></label>
+          <label><input type="radio" name="quartos" value="4" /><span>4+</span></label>
+        </fieldset>
+
+        <label class="alternar">
+          <input type="checkbox" name="favoritos" value="1" />
+          <span class="alternar-trilho"></span>
+          <span>Só meus favoritos</span>
+        </label>
+
+        <div class="filtros-rodape">
+          <button class="btn btn-contorno" type="reset" id="limpar">Limpar filtros</button>
+          <button class="btn btn-escuro so-celular" type="button" id="verResultados">Ver imóveis</button>
+        </div>
+      </form>
+
+      <!-- RESULTADOS -->
+      <section aria-labelledby="tituloCatalogo">
+        <div class="grade-imoveis grade-catalogo" id="resultados"></div>
+        <div class="vazio-caixa" id="vazio" hidden>
+          <span class="ic-caixa" data-icone="busca"></span>
+          <h2>Nenhum imóvel com esses filtros</h2>
+          <p>Tente tirar algum filtro, ou conte para um corretor o que você procura: muitos imóveis chegam antes de ir para o site.</p>
+          <div class="vazio-acoes">
+            <button class="btn btn-contorno" type="button" id="limparVazio">Limpar filtros</button>
+            <a class="btn btn-laranja" id="pedirCorretor" target="_blank" rel="noopener"><span data-icone="whats"></span>Falar com um corretor</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="fundo-filtros" id="fundoFiltros" hidden></div>
+<footer class="rodape" id="rodape"></footer>
+
+<script src="conteudo.js"></script>
+<script src="js/base.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+</html>

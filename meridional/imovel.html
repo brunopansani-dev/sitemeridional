@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imóvel | Imobiliária Meridional</title>
+  <meta name="description" content="Detalhes do imóvel na Imobiliária Meridional, Uberaba - MG: fotos, características, localização e simulação de financiamento." />
+  <meta name="theme-color" content="#16130f" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-pagina="imovel">
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo" id="topo"></header>
+
+<main id="conteudo" class="pagina-interna">
+  <div class="container" id="imovel">
+    <!-- Esqueleto enquanto carrega -->
+    <div class="detalhe-carregando" aria-hidden="true">
+      <div class="esq esq-linha"></div>
+      <div class="esq esq-galeria"></div>
+    </div>
+  </div>
+
+  <section class="secao secao-creme" id="parecidos" hidden>
+    <div class="container">
+      <div class="cabecalho cabecalho-linha">
+        <div><p class="etiqueta">Continue procurando</p><h2 class="titulo">Imóveis parecidos</h2></div>
+        <a class="link-seta" href="imoveis.html">Ver todos <span data-icone="seta"></span></a>
+      </div>
+      <div class="grade-imoveis" id="listaParecidos"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Fotos em tela cheia -->
+<div class="tela-cheia" id="telaCheia" role="dialog" aria-modal="true" aria-label="Fotos do imóvel" hidden>
+  <button class="tc-fechar" type="button" id="tcFechar" aria-label="Fechar fotos"><span data-icone="fechar"></span></button>
+  <button class="tc-seta tc-ant" type="button" id="tcAnt" aria-label="Foto anterior"><span data-icone="esquerda"></span></button>
+  <figure><img id="tcFoto" alt="" /><figcaption id="tcLegenda"></figcaption></figure>
+  <button class="tc-seta tc-prox" type="button" id="tcProx" aria-label="Próxima foto"><span data-icone="direita"></span></button>
+</div>
+
+<footer class="rodape" id="rodape"></footer>
+
+<script src="conteudo.js"></script>
+<script src="js/base.js"></script>
+<script src="js/imovel.js"></script>
+</body>
+</html>
